@@ -1,449 +1,1434 @@
-<!-- ... existing code ... -->
-        .toast {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 80;
-            background: #1b221e;
-            border: 1px solid #4c6454;
-            color: #e6f0ea;
-            font-size: 12px;
-            font-weight: 700;
-            padding: 8px 16px;
-            border-radius: 999px;
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数学記号 ティア表</title>
+    <meta property="og:title" content="数学記号 ティア表メーカー">
+    <meta property="og:description" content="テンションあがる数学記号をSSS〜Cにランク付け！1枚ずつ解説付きで仕分け＆PNG保存できます。">
+    <meta name="theme-color" content="#b7f36b">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-main: #0e1015;
+            --bg-panel: #151821;
+            --bg-card: #1b1f2a;
+            --bg-tile: #222735;
+            --border: #2a3040;
+            --border-light: #384054;
+            --text: #eef1f6;
+            --muted: #8b95aa;
+            --accent: #b7f36b;
+            --accent-dark: #10140a;
+            --danger: #f87171;
+            --tile-size: 46px;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg-main);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .math-font {
+            font-family: "Cambria Math", "STIX Two Math", "Times New Roman", "Georgia", serif;
+            font-style: italic;
+        }
+
+        button, input {
+            font-family: inherit;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ヘッダー */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(14, 16, 21, 0.94);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 14px;
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--accent);
+            color: var(--accent-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 0.02em;
             white-space: nowrap;
         }
 
-        .sync-bar {
+        /* 進捗バー */
+        .progress-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 150px;
+            flex: 1;
+            max-width: 240px;
+        }
+
+        .progress-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .progress-count strong {
+            color: var(--accent);
+            font-size: 13px;
+        }
+
+        .progress-track {
+            height: 5px;
+            border-radius: 999px;
+            background: var(--bg-tile);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        .header-actions {
             display: flex;
             align-items: center;
             gap: 8px;
             flex-wrap: wrap;
         }
 
-        .sync-badge {
+        .btn {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 6px;
-            background: #171c19;
-            border: 1px solid #2b352f;
-            color: #9fb0a5;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 5px 10px;
-            border-radius: 999px;
-        }
-
-        .sync-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 999px;
-            background: #6b7b72;
-            flex-shrink: 0;
-        }
-
-        .sync-dot.live {
-            background: #4ade80;
-            box-shadow: 0 0 8px rgba(74, 222, 128, 0.75);
-        }
-
-        .room-input {
-            width: 112px;
-            background: #141815;
-            border: 1px solid #2b352f;
-            color: #e6f0ea;
+            padding: 7px 12px;
             border-radius: 8px;
-            padding: 5px 8px;
-            font-size: 11px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text);
+            font-size: 12px;
             font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, transform 0.08s;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--bg-tile);
+            border-color: var(--border-light);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: var(--accent-dark);
+            border-color: var(--accent);
+        }
+
+        .btn-accent:hover:not(:disabled) {
+            background: #c8f789;
+            border-color: #c8f789;
+        }
+
+        .btn-icon {
+            padding: 7px 9px;
+        }
+
+        /* メイン2カラム */
+        .main-layout {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 14px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.75fr) minmax(300px, 0.95fr);
+            gap: 16px;
+            align-items: start;
+        }
+
+        @media (max-width: 920px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 左側ツールバー */
+        .tier-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .hint-text {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .size-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .size-control input[type="range"] {
+            width: 110px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        /* Tierリスト */
+        .tier-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tier-row {
+            display: flex;
+            align-items: stretch;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            min-height: calc(var(--tile-size) + 18px);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .tier-row.drop-active {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(183, 243, 107, 0.28);
+        }
+
+        .tier-label {
+            position: relative;
+            width: 82px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #111318;
+            font-weight: 900;
+            font-style: italic;
+            font-size: 26px;
+            border: none;
+            cursor: pointer;
+            padding: 8px 4px;
+            user-select: none;
+            transition: filter 0.12s;
+        }
+
+        .tier-label:hover {
+            filter: brightness(1.06);
+        }
+
+        .tier-index {
+            position: absolute;
+            top: 5px;
+            left: 7px;
+            font-size: 10px;
+            font-weight: 800;
+            font-style: normal;
+            opacity: 0.55;
+        }
+
+        .tier-zone {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 10px;
+            cursor: pointer;
+            min-width: 0;
+        }
+
+        .tier-count {
+            width: 34px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            border-left: 1px solid var(--border);
+            user-select: none;
+        }
+
+        /* 記号タイル */
+        .sym-tile {
+            position: relative;
+            width: var(--tile-size);
+            height: var(--tile-size);
+            border-radius: 8px;
+            background: var(--bg-tile);
+            border: 1px solid var(--border-light);
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: calc(var(--tile-size) * 0.44);
+            line-height: 1;
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            transition: transform 0.1s, border-color 0.12s, background 0.12s;
+            padding: 2px;
+            text-align: center;
+        }
+
+        .sym-tile:hover {
+            border-color: var(--accent);
+            background: #2b3143;
+        }
+
+        .sym-tile.is-word {
+            font-size: calc(var(--tile-size) * 0.28);
+            font-weight: 700;
+        }
+
+        .sym-tile.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(183, 243, 107, 0.55);
+            transform: scale(1.06);
+            z-index: 5;
+        }
+
+        .sym-tile .tile-del {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 17px;
+            height: 17px;
+            border-radius: 999px;
+            background: #ef4444;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            font-size: 11px;
+            font-weight: 900;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.85;
+            padding: 0;
+        }
+
+        .sym-tile .tile-del:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        /* 右パネル */
+        .side-panel {
+            position: sticky;
+            top: 72px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        @media (max-width: 920px) {
+            .side-panel {
+                position: static;
+            }
+        }
+
+        .side-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .mode-tabs {
+            display: inline-flex;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 3px;
+            gap: 2px;
+        }
+
+        .mode-tab {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .mode-tab.active {
+            background: var(--bg-tile);
+            color: var(--text);
+        }
+
+        .tab-badge {
+            font-size: 11px;
+            color: var(--accent);
+            font-weight: 800;
+        }
+
+        .toggle-desc-btn {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 4px 6px;
+        }
+
+        .toggle-desc-btn:hover {
+            color: var(--text);
+        }
+
+        /* カード（1枚ずつモード） */
+        .card-shell {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .card-cat {
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: rgba(183, 243, 107, 0.14);
+            color: var(--accent);
+            border: 1px solid rgba(183, 243, 107, 0.3);
+        }
+
+        .card-pos {
+            color: var(--muted);
+        }
+
+        .card-stage {
+            position: relative;
+            height: 190px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background-color: #10131a;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+            background-size: 26px 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            overflow: hidden;
+        }
+
+        .card-stage::before, .card-stage::after {
+            content: "+";
+            position: absolute;
+            bottom: 8px;
+            color: #394155;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .card-stage::before { left: 10px; }
+        .card-stage::after { right: 10px; }
+
+        .card-symbol {
+            font-size: 86px;
+            color: #f8fafc;
+            line-height: 1;
+            text-align: center;
+            padding: 0 12px;
+        }
+
+        .card-symbol.is-word {
+            font-size: 56px;
+        }
+
+        .card-info {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .card-name {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .card-desc {
+            margin: 0;
+            font-size: 12px;
+            line-height: 1.55;
+            color: var(--muted);
+        }
+
+        .card-example-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .card-example {
+            font-size: 20px;
+            color: var(--accent);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .card-reading {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .card-nav {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .card-done {
+            text-align: center;
+            padding: 36px 12px;
+            color: var(--muted);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .card-done strong {
+            color: var(--accent);
+            font-size: 18px;
+        }
+
+        /* 一覧プール */
+        .pool-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 160px;
+            align-content: flex-start;
+        }
+
+        .pool-add-row {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        .text-input {
+            flex: 1;
+            min-width: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 13px;
             outline: none;
         }
 
-        .room-input:focus {
-            border-color: #a3e635;
+        .text-input:focus {
+            border-color: var(--accent);
         }
 
-        .hidden {
+        /* 撮影モード */
+        body.capture-mode .side-panel,
+        body.capture-mode .tier-toolbar,
+        body.capture-mode .tile-del {
             display: none !important;
         }
-<!-- ... existing code ... -->
-                    <div class="stat-pill">
-                        <span>振り分け済み</span>
-                        <span id="stat-progress" class="stat-value">0 / 0</span>
-                        <div class="progress-track">
-                            <div id="stat-progress-fill" class="progress-fill" style="width: 0%;"></div>
-                        </div>
-                    </div>
-                    <div class="sync-bar">
-                        <span class="sync-badge" id="sync-status-badge" title="リアルタイム同期の状態">
-                            <span class="sync-dot" id="sync-dot"></span>
-                            <span id="sync-status-text">同期待機中</span>
-                        </span>
-                        <input type="text" id="room-code-input" class="room-input" maxlength="24" placeholder="ルームID" aria-label="同期ルームID">
-                        <button type="button" id="btn-copy-room-link" class="icon-btn" title="共有リンクをコピー">リンク共有</button>
-                    </div>
+
+        body.capture-mode .main-layout {
+            grid-template-columns: 1fr;
+            max-width: 980px;
+        }
+
+        /* ドラッグゴースト */
+        .drag-ghost {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+            opacity: 0.92;
+        }
+
+        /* モーダル */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            width: 100%;
+            max-width: 720px;
+            max-height: 90vh;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .preview-area {
+            overflow: auto;
+            background: #0b0d12;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .preview-area img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+        }
+
+        /* トースト */
+        #toast {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 90;
+            background: #1b1f2a;
+            border: 1px solid var(--accent);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 999px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon math-font">Σ</div>
+                <h1 class="brand-title">数学記号 ティア表</h1>
+            </div>
+
+            <div class="progress-wrap">
+                <div class="progress-top">
+                    <span>振り分け済み</span>
+                    <span class="progress-count"><strong id="progress-done">0</strong> / <span id="progress-total">0</span></span>
                 </div>
-                <div class="top-actions">
-                    <button type="button" id="btn-undo" class="icon-btn" title="元に戻す">↶ 元に戻す</button>
-<!-- ... existing code ... -->
-        const TIER_DEFS = [
-            { id: 'sss', rank: '1', label: 'SSS', color: '#f7ca44', textColor: '#171717' },
-            { id: 'ss', rank: '2', label: 'SS', color: '#f78177', textColor: '#171717' },
-            { id: 's', rank: '3', label: 'S', color: '#7cc6fe', textColor: '#171717' },
-            { id: 'a', rank: '4', label: 'A', color: '#7ce0a1', textColor: '#171717' },
-            { id: 'b', rank: '5', label: 'B', color: '#78a8f8', textColor: '#171717' },
-            { id: 'c', rank: '6', label: 'C', color: '#b497f5', textColor: '#171717' },
+                <div class="progress-track">
+                    <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button id="btn-undo" class="btn" disabled>↩ 元に戻す</button>
+                <button id="btn-redo" class="btn btn-icon" disabled title="やり直す">↪</button>
+                <button id="btn-save-img" class="btn">🖼 画像を保存</button>
+                <button id="btn-reset" class="btn btn-icon" title="未分類に戻す">↺</button>
+                <button id="btn-capture-mode" class="btn btn-accent">📷 撮影モード</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-layout">
+        <!-- 左：Tier表エリア -->
+        <section>
+            <div class="tier-toolbar">
+                <span class="hint-text">段をクリック、または記号をドラッグ</span>
+                <label class="size-control">
+                    <span>記号サイズ</span>
+                    <input type="range" id="size-slider" min="34" max="68" value="46">
+                </label>
+            </div>
+
+            <div id="tier-list" class="tier-list"></div>
+        </section>
+
+        <!-- 右：カード / 一覧パネル -->
+        <aside class="side-panel">
+            <div class="side-top">
+                <div class="mode-tabs">
+                    <button id="tab-single" class="mode-tab active">1枚ずつ</button>
+                    <button id="tab-list" class="mode-tab">一覧 <span id="pool-badge" class="tab-badge">0</span></button>
+                </div>
+                <button id="btn-toggle-desc" class="toggle-desc-btn">👁 解説を隠す</button>
+            </div>
+
+            <!-- 1枚ずつ表示 -->
+            <div id="panel-single" class="card-shell">
+                <div id="single-content"></div>
+            </div>
+
+            <!-- 一覧表示 -->
+            <div id="panel-list" class="card-shell hidden">
+                <div id="pool-grid" class="pool-grid"></div>
+                <div class="pool-add-row">
+                    <input id="input-custom-sym" type="text" class="text-input math-font" placeholder="カスタム記号を追加 (例: ℵ, ∇)">
+                    <button id="btn-add-sym" class="btn btn-accent">追加</button>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- PNG保存モーダル -->
+    <div id="modal-preview" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">画像を保存（PNG）</h3>
+                <button id="btn-close-preview" class="btn btn-icon">✕</button>
+            </div>
+            <div class="preview-area">
+                <img id="preview-img" src="" alt="数学記号ティア表プレビュー">
+            </div>
+            <a id="btn-download-png" download="math-tier-list.png" class="btn btn-accent">PNGをダウンロード</a>
+        </div>
+    </div>
+
+    <div id="toast" class="hidden"></div>
+
+    <script>
+        const TIERS = [
+            { id: 'sss', label: 'SSS', color: '#ffe66d' },
+            { id: 'ss',  label: 'SS',  color: '#ff8b82' },
+            { id: 's',   label: 'S',   color: '#ffb57a' },
+            { id: 'a',   label: 'A',   color: '#9ee8bf' },
+            { id: 'b',   label: 'B',   color: '#7cd0ff' },
+            { id: 'c',   label: 'C',   color: '#c9a6ff' },
         ];
-<!-- ... existing code ... -->
-        const state = {
-            placements: {},
-            symbolSize: 54,
-            panelMode: 'card',
-            hideExplanation: false,
-            playOrder: [],
-            currentIndex: 0,
-            searchQuery: '',
-            selectedSymbolId: null,
-            undoStack: [],
-            redoStack: [],
-        };
 
-        const SYNC_CONFIG = {
-            roomId: resolveInitialRoomId(),
-            clientId: `client-${Math.random().toString(36).slice(2, 10)}`,
-            channel: null,
-            lastAppliedVersion: 0,
-            versionCounter: 0,
-            isApplyingRemote: false,
-            cloudReady: false,
-            firestoreDb: null,
-            firestoreDocRef: null,
-        };
+        const INITIAL_SYMBOLS = [
+            { id: 'm1', sym: 'ℵ₀', name: 'アレフ・ゼロ', cat: '集合論', desc: '自然数全体の集合と同じ大きさ（可算無限）を表す濃度記号。', ex: '|ℕ| = ℵ₀', read: '自然数の濃度はアレフゼロ。' },
+            { id: 'm2', sym: 'Ш', name: 'シャ（テイト・シャファレヴィッチ群）', cat: '数論', desc: '楕円曲線で局所的には解けるのに大域的に解けない度合いを測る記号。', ex: 'Ш(ℰ/ℚ)', read: 'キリル文字のシャ。ラスボス感がすごい。' },
+            { id: 'm3', sym: '℘', name: 'ワイエルシュトラスのペー関数', cat: '複素解析', desc: '二重周期を持つ有理型関数の代表格。見た目の芸術性がSSS級。', ex: "(℘')² = 4℘³ - g₂℘ - g₃", read: 'ペーの微分方程式。' },
+            { id: 'm4', sym: 'ζ', name: 'ゼータ関数', cat: '解析・数論', desc: 'リーマン予想の主役。素数の秘密がすべてこの関数に詰まっている。', ex: 'ζ(𝑠) = Σ 1/𝑛ˢ', read: 'ゼータ関数。' },
+            { id: 'm5', sym: '∇', name: 'ナブラ', cat: 'ベクトル解析', desc: '勾配・発散・回転を一瞬で書ける万能の微分演算子。', ex: '∇𝑓 = (∂𝑓/∂𝑥, ∂𝑓/∂𝑦)', read: 'ナブラ・エフ。逆三角形がカッコいい。' },
+            { id: 'm6', sym: '†', name: 'ダガー（エルミート共役）', cat: '線形代数・量子', desc: '転置して複素共役をとる記号。物理では生成演算子にも登場。', ex: '𝐴† = 𝐴̄ᵀ', read: 'エー・ダガー。中二心がくすぐられる。' },
+            { id: 'm7', sym: '∮', name: '閉曲線積分', cat: '複素・ベクトル解析', desc: 'ぐるっと一周して元の場所に戻る積分。', ex: '∮ 𝐸·𝑑𝑟 = -𝑑Φ/𝑑𝑡', read: 'しゅうかいせきぶん。' },
+            { id: 'm8', sym: '⟜', name: '左マルチマップ / 反像', cat: '論理・圏論', desc: '線形論理や圏論などで登場するユニークな記号。', ex: '𝐴 ⟜ 𝐵', read: 'レフトマルチマップ。' },
+            { id: 'm9', sym: 'ℶ₁', name: 'ベート・ワン', cat: '集合論', desc: 'アレフ数の兄弟。連続体濃度（実数の個数）などを表すベート数。', ex: 'ℶ₁ = 2^ℵ₀', read: 'ベート・ワン。' },
+            { id: 'm10', sym: '★', name: 'ホッジスター / スター積', cat: '幾何・代数', desc: '微分形式や非可換幾何で輝く星マーク。', ex: '𝑓 ★ 𝑔', read: 'スターせき。' },
+            { id: 'm11', sym: '√', name: '根号（ルート）', cat: '代数', desc: '2乗して元の数になる数を表す、おなじみの記号。', ex: '√2 ≈ 1.41421356', read: 'ルート2。' },
+            { id: 'm12', sym: 'π', name: '円周率', cat: '定数', desc: '円の直径に対する円周の比。どこにでも現れるスター定数。', ex: '𝑒^(𝑖π) + 1 = 0', read: 'オイラーの等式。' },
+            { id: 'm13', sym: '∞', name: '無限大', cat: '解析', desc: '果てしなく大きいこと。数ではなく状態を表す。', ex: 'lim_{𝑛→∞} 1/𝑛 = 0', read: 'むげんだい。' },
+            { id: 'm14', sym: 'Σ', name: 'シグマ（総和）', cat: '解析・統計', desc: '数列の和をスマートにまとめる記号。', ex: 'Σ_{𝑘=1}^𝑛 𝑘 = 𝑛(𝑛+1)/2', read: 'シグマ。' },
+            { id: 'm15', sym: '∈', name: '属する（要素）', cat: '集合論', desc: '左の要素が右の集合に含まれていることを示す。', ex: '𝑥 ∈ ℝ', read: 'エックスは実数に属する。' },
+            { id: 'm16', sym: '∀', name: '全称記号（すべての）', cat: '論理', desc: 'Aをひっくり返した「すべての（For All）」を表す記号。', ex: '∀𝑥 ∈ ℝ, 𝑥² ≥ 0', read: 'すべての実数エックスについて。' },
+            { id: 'm17', sym: '∫', name: 'インテグラル（積分）', cat: '微積分', desc: 'SumのSが縦に伸びた、面積や累積を求める記号。', ex: '∫₀¹ 𝑥² 𝑑𝑥 = 1/3', read: 'インテグラル。' },
+            { id: 'm18', sym: '∛𝑥', name: '立方根', cat: '代数', desc: '3乗して 𝑥 になる数を表す記号。', ex: '∛8 = 2', read: '3じょうこんエックス。' },
+            { id: 'm19', sym: 'Π', name: 'パイ（総乗）', cat: '代数・解析', desc: '数列の掛け算をまとめて表す大文字のパイ。', ex: 'Π_{𝑘=1}^𝑛 𝑘 = 𝑛!', read: '総乗（プロダクト）。' },
+            { id: 'm20', sym: '□', name: 'ダランベルシアン / 白四角', cat: '物理・論理', desc: '波動方程式や様相論理（必然性）で使われる四角。', ex: '□ϕ = 0', read: 'ボックス・ファイ。' },
+            { id: 'm21', sym: 'ℰ', name: 'スクリプトE（期待値・電場）', cat: '確率・物理', desc: '美しい筆記体のE。エネルギーや楕円曲線にも使われる。', ex: 'ℰ[𝑋] = μ', read: 'スクリプト・イー。' },
+            { id: 'm22', sym: 'Γ', name: 'ガンマ関数', cat: '特殊関数', desc: '階乗を複素数全体にまで拡張したすごい関数。', ex: 'Γ(𝑛+1) = 𝑛!', read: 'ガンマ関数。' },
+            { id: 'm23', sym: '∃', name: '存在記号（存在する）', cat: '論理', desc: 'Eを裏返した「存在する（Exists）」を表す記号。', ex: '∃𝑥, 𝑥² = 2', read: 'あるエックスが存在して。' },
+            { id: 'm24', sym: '∬', name: '重積分', cat: '微積分', desc: '2変数関数を領域の上で積分する記号。', ex: '∬_𝐷 𝑓(𝑥,𝑦) 𝑑𝑥𝑑𝑦', read: 'にじゅうせきぶん。' },
+            { id: 'm25', sym: '↦', name: '写す（マップストゥ）', cat: '関数・集合', desc: 'ある要素が関数によってどこへ移るかを示す矢印。', ex: '𝑥 ↦ 𝑥²', read: 'エックスをエックス二乗に写す。' },
+            { id: 'm26', sym: 'ϕ', name: 'ファイ', cat: '定数・数論', desc: '黄金比やオイラーのトーシェント関数でおなじみのギリシャ文字。', ex: 'ϕ = (1+√5)/2', read: 'ファイ。' },
+            { id: 'm27', sym: '+', name: 'プラス（加法）', cat: '算数・代数', desc: 'すべての始まりとなる足し算の記号。', ex: '1 + 1 = 2', read: 'プラス。' },
+            { id: 'm28', sym: '=', name: 'イコール（等号）', cat: '算数・代数', desc: '左辺と右辺が等しいことを示す。', ex: '𝑎 = 𝑏', read: 'イコール。' },
+            { id: 'm29', sym: '∠', name: '角（アングル）', cat: '幾何', desc: '図形の角度を表す記号。', ex: '∠𝐴𝐵𝐶 = 90°', read: 'かくABC。' },
+            { id: 'm30', sym: '≠', name: 'ノットイコール', cat: '代数', desc: '等しくないことを表す斜線イコール。', ex: '1 ≠ 2', read: '等しくない。' },
+            { id: 'm31', sym: '−', name: 'マイナス（減法）', cat: '算数・代数', desc: '引き算や負の数を表す記号。', ex: '5 − 3 = 2', read: 'マイナス。' },
+            { id: 'm32', sym: '>', name: '大なり', cat: '代数', desc: '左辺が右辺より大きいことを示す。', ex: '5 > 3', read: 'だいなり。' },
+            { id: 'm33', sym: '∅', name: '空集合', cat: '集合論', desc: '要素がひとつも入っていない集合。', ex: '𝐴 ∩ 𝐵 = ∅', read: 'くうしゅうごう。' },
+            { id: 'm34', sym: '≡', name: '合同・恒等', cat: '数論・代数', desc: '余りが等しいことや、常に等しいことを表す三本線。', ex: '7 ≡ 2 (mod 5)', read: '合同。' },
+            { id: 'm35', sym: '≤', name: '小なりイコール', cat: '代数', desc: '以下であることを示す不等号。', ex: '𝑥 ≤ 10', read: 'しょうなりイコール。' },
+            { id: 'm36', sym: '⇔', name: '同値', cat: '論理', desc: '左と右が必要十分条件であることを示す。', ex: '𝑥²=0 ⇔ 𝑥=0', read: 'どうち。' },
+            { id: 'm37', sym: '!𝑛', name: '完全順列（サブファクトリアル）', cat: '組合せ', desc: '元の位置に1つも戻らない並べ替え（攪乱順列）の総数。', ex: '!3 = 2, !4 = 9', read: 'サブファクトリアル。' },
+            { id: 'm38', sym: 'ℝ', name: '実数全体', cat: '集合論', desc: '黒板太字で書かれる実数の集合。', ex: 'π ∈ ℝ', read: 'アール（実数全体）。' },
+            { id: 'm39', sym: '→', name: '矢印（収束・写像）', cat: '解析・論理', desc: '極限での収束や関数の写像を表す。', ex: '𝑛 → ∞', read: 'やじるし。' },
+            { id: 'm40', sym: '𝑧̄', name: '複素共役', cat: '複素解析', desc: '虚部の符号を反転させた複素数。', ex: '𝑧 = 𝑎+𝑏𝑖 ⇒ 𝑧̄ = 𝑎−𝑏𝑖', read: 'ゼット・バー。' },
+            { id: 'm41', sym: '<', name: '小なり', cat: '代数', desc: '左辺が右辺より小さいことを示す。', ex: '2 < 5', read: 'しょうなり。' },
+            { id: 'm42', sym: 'θ', name: 'シータ', cat: '三角関数・幾何', desc: '角度の変数といえばまずコレ。', ex: 'sin²θ + cos²θ = 1', read: 'シータ。' },
+            { id: 'm43', sym: '≈', name: 'ニアリーイコール', cat: '数値解析', desc: 'だいたい等しいことを表す波線。', ex: 'π ≈ 3.14', read: 'およそ。' },
+            { id: 'm44', sym: '⇒', name: 'ならば（含意）', cat: '論理', desc: '左が成り立てば右も成り立つことを示す。', ex: '𝑥 = 2 ⇒ 𝑥² = 4', read: 'ならば。' },
+            { id: 'm45', sym: '𝑎⃗', name: 'ベクトル', cat: '線形代数', desc: '大きさと向きを持つ量。', ex: '|𝑎⃗| = √(𝑎₁²+𝑎₂²)', read: 'ベクトル・エー。' },
+            { id: 'm46', sym: '≥', name: '大なりイコール', cat: '代数', desc: '以上であることを示す不等号。', ex: '𝑥 ≥ 0', read: 'だいなりイコール。' },
+            { id: 'm47', sym: 'Δ', name: 'デルタ（差分・判別式）', cat: '代数・解析', desc: '変化量や2次方程式の判別式、ラプラシアンを表す。', ex: 'Δ = 𝑏² − 4𝑎𝑐', read: 'デルタ。' },
+            { id: 'm48', sym: '|𝒳|', name: '集合の濃度（絶対値）', cat: '集合論', desc: '筆記体Xの要素の個数・大きさを表す。', ex: '|{1,2,3}| = 3', read: 'エクスのかーでぃなりてぃ。' },
+            { id: 'm49', sym: 'ₙ𝒞ₖ', name: '二項係数（コンビネーション）', cat: '組合せ', desc: 'n個からk個を選ぶ組み合わせの数。', ex: '₅𝒞₂ = 10', read: 'エヌ・シー・ケー。' },
+            { id: 'm50', sym: 'ℤ', name: '整数全体', cat: '集合論', desc: 'ドイツ語のZahlen（数）に由来する整数の集合。', ex: '-3, 0, 5 ∈ ℤ', read: 'ゼット（整数全体）。' },
+            { id: 'm51', sym: '∧', name: '論理積（かつ）', cat: '論理', desc: '両方が真のときだけ真になるAND記号。', ex: '𝑃 ∧ 𝑄', read: 'アンド（かつ）。' },
+            { id: 'm52', sym: "𝑓'", name: '導関数（プライム）', cat: '微積分', desc: '関数を1回微分したもの。', ex: "(𝑥²)' = 2𝑥", read: 'エフ・プライム。' },
+            { id: 'm53', sym: '⋯', name: '三点リーダー', cat: '表記', desc: 'パターンが続くことを上品に省略する記号。', ex: '1 + 2 + ⋯ + 𝑛', read: 'てんてんてん。' },
+            { id: 'm54', sym: '∨', name: '論理和（または）', cat: '論理', desc: 'どちらかが真なら真になるOR記号。', ex: '𝑃 ∨ 𝑄', read: 'オア（または）。' },
+            { id: 'm55', sym: '×', name: 'かける（乗法・外積）', cat: '算数・線形代数', desc: '掛け算やベクトルの外積を表す。', ex: '𝑎⃗ × 𝑏⃗', read: 'かける／クロスせき。' },
+            { id: 'm56', sym: '∴', name: 'ゆえに', cat: '証明', desc: '「したがって」を3つの点でスマートに表す記号。', ex: '∴ 𝑥 = 3', read: 'ゆえに。' },
+            { id: 'm57', sym: '±', name: 'プラスマイナス', cat: '代数', desc: '正と負の両方を一度に表す便利な記号。', ex: '𝑥 = ±2', read: 'プラスマイナス。' },
+            { id: 'm58', sym: '𝑛!', name: '階乗', cat: '組合せ', desc: '1からnまでの自然数をすべて掛ける。びっくりマーク。', ex: '5! = 120', read: 'かいじょう。' },
+            { id: 'm59', sym: '△', name: '三角形・対称差', cat: '幾何・集合', desc: '三角形や、2つの集合のどちらか一方にのみ属する集合。', ex: '△𝐴𝐵𝐶', read: 'さんかっけい。' },
+            { id: 'm60', sym: '‖', name: '平行・ノルム', cat: '幾何・線形代数', desc: '2直線が平行であることや、ベクトルの長さ。', ex: 'ℓ ‖ 𝑚', read: 'へいこう。' },
+            { id: 'm61', sym: '⋔', name: '横断交差（トランスバーサリティ）', cat: '微分トポロジー', desc: '多様体同士が接せずにしっかり交わる様子を表す記号。', ex: '𝑀 ⋔ 𝑁', read: 'おうだんこうさ。' },
+            { id: 'm62', sym: '∵', name: 'なぜならば', cat: '証明', desc: '理由を補足するときに使う逆向きの3点。', ex: '∵ 𝑥 > 0', read: 'なぜならば。' },
+            { id: 'm63', sym: '[𝑥]', name: 'ガウス記号', cat: '数論・解析', desc: '𝑥 を超えない最大の整数を取り出す。', ex: '[3.14] = 3', read: 'ガウス・エックス。' },
+            { id: 'm64', sym: '⊗', name: 'テンソル積', cat: '線形代数', desc: 'ベクトル空間や行列を掛け合わせる神秘的な丸バツ。', ex: '𝑉 ⊗ 𝑊', read: 'テンソルせき。' },
+            { id: 'm65', sym: 'cos', name: 'コサイン（余弦）', cat: '三角関数', desc: '単位円上のx座標を表す周期関数。', ex: 'cos(π) = −1', read: 'コサイン。' },
+            { id: 'm66', sym: '∉', name: '属さない', cat: '集合論', desc: '要素が集合に含まれていないことを示す。', ex: '√2 ∉ ℚ', read: 'ぞくさない。' },
+            { id: 'm67', sym: '∂', name: 'ラウンドディー（偏微分）', cat: '微積分', desc: '多変数関数で他の変数を止めて1変数だけ微分する記号。', ex: '∂𝑓/∂𝑥', read: 'パーシャル。' },
+            { id: 'm68', sym: '⋃', name: '和集合（ユニオン）', cat: '集合論', desc: 'たくさんの集合をすべて合わせる記号。', ex: '⋃_{𝑖=1}^𝑛 𝐴ᵢ', read: 'わしゅうごう。' },
+            { id: 'm69', sym: '↑↑', name: 'テトレーション（矢印表記）', cat: '巨大数', desc: 'べき乗を繰り返す巨大数演算。', ex: '3 ↑↑ 3 = 3^(3³)', read: 'クヌースのやじるし。' },
+            { id: 'm70', sym: '⊢', name: 'ターンスタイル（証明可能）', cat: '論理', desc: '公理や仮定から定理が導けることを示す。', ex: 'Γ ⊢ ϕ', read: 'ターンスタイル。' },
+            { id: 'm71', sym: '∼', name: '相似・同値関係', cat: '幾何・代数', desc: '形が同じであることや漸近的に等しいこと。', ex: '△𝐴𝐵𝐶 ∼ △𝐷𝐸𝐹', read: 'そうじ／チルダ。' },
+            { id: 'm72', sym: '∘', name: '合成関数', cat: '関数', desc: '関数を続けて適用する小さな丸。', ex: '(𝑓 ∘ 𝑔)(𝑥) = 𝑓(𝑔(𝑥))', read: 'ごうせいかんすう。' },
+            { id: 'm73', sym: '∃!', name: 'ただ1つ存在する', cat: '論理', desc: '存在と一意性を同時に主張する記号。', ex: '∃!𝑥 ∈ ℝ, 𝑥+1=0', read: 'ただひとつそんざいする。' },
+            { id: 'm74', sym: 'sin', name: 'サイン（正弦）', cat: '三角関数', desc: '単位円上のy座標を表す波の関数。', ex: 'sin(π/2) = 1', read: 'サイン。' },
+            { id: 'm75', sym: '∩', name: '共通部分（インターセクション）', cat: '集合論', desc: '2つの集合の両方に入っている要素。', ex: '𝐴 ∩ 𝐵', read: 'きょうつうぶぶん。' },
+            { id: 'm76', sym: '⊥', name: '直交・垂直', cat: '幾何・線形代数', desc: '90度で交わること、または矛盾を表す。', ex: '𝑎⃗ ⊥ 𝑏⃗', read: 'ちょっこう。' },
+            { id: 'm77', sym: 'log', name: '対数（ログ）', cat: '解析', desc: '指数関数の逆関数。巨大な数を扱いやすくする。', ex: 'log₁₀ 100 = 2', read: 'ログ。' },
+            { id: 'm78', sym: '⌊𝑥⌋', name: '床関数（フロア）', cat: '数論・情報', desc: '𝑥 以下の最大の整数。ガウス記号のモダンな表記。', ex: '⌊2.9⌋ = 2', read: 'ゆかかんすう。' },
+            { id: 'm79', sym: 'ω', name: 'オメガ', cat: '集合論・複素数', desc: '1の3乗根や最小の無限順序数を表す。', ex: '1 + ω + ω² = 0', read: 'オメガ。' },
+            { id: 'm80', sym: '⊨', name: 'ダブルターンスタイル（モデル）', cat: '論理', desc: '意味論的に真（充足される）であることを示す。', ex: '𝑀 ⊨ ϕ', read: 'ダブルターンスタイル。' },
+            { id: 'm81', sym: 'lim', name: 'リミット（極限）', cat: '微積分', desc: '限りなく近づけた先の値を表す。', ex: 'lim_{𝑥→0} sin(𝑥)/𝑥 = 1', read: 'リミット。' },
+            { id: 'm82', sym: '•', name: '中点（内積）', cat: '線形代数', desc: 'ベクトルの内積や掛け算を簡潔に表す点。', ex: '𝑎⃗ • 𝑏⃗', read: 'ドットせき。' },
+            { id: 'm83', sym: '𝑒', name: 'ネイピア数（自然対数の底）', cat: '定数', desc: '微分しても形が変わらない奇跡の定数。', ex: '𝑒 ≈ 2.71828', read: 'イー（ネイピアすう）。' },
+            { id: 'm84', sym: '𝑛#', name: '素数階乗（プライモリアル）', cat: '数論', desc: 'n以下のすべての素数を掛け合わせた値。', ex: '5# = 2×3×5 = 30', read: 'プライモリアル。' },
+            { id: 'm85', sym: '⊆', name: '部分集合', cat: '集合論', desc: '左の集合が右の集合の中にすっぽり入る。', ex: 'ℕ ⊆ ℤ', read: 'ぶぶんしゅうごう。' },
+            { id: 'm86', sym: 'tan', name: 'タンジェント（正接）', cat: '三角関数', desc: '直線の傾きを表す三角関数。', ex: 'tan(π/4) = 1', read: 'タンジェント。' },
+            { id: 'm87', sym: '⊕', name: '直和', cat: '線形代数・論理', desc: '空間の直和や、排他的論理和（XOR）を表す。', ex: '𝐴 ⊕ 𝐵', read: 'ちょくわ。' },
+            { id: 'm88', sym: '¬', name: '否定（ノット）', cat: '論理', desc: '真と偽をひっくり返す論理演算子。', ex: '¬(¬𝑃) ⇔ 𝑃', read: 'ノット。' },
+            { id: 'm89', sym: 'α', name: 'アルファ', cat: '代数・解析', desc: 'ギリシャ文字のトップバッター。解や角に多用される。', ex: 'α + β = −𝑏/𝑎', read: 'アルファ。' },
+            { id: 'm90', sym: 'det', name: '行列式（デターミナント）', cat: '線形代数', desc: '行列が空間を何倍に引き伸ばすかを測る量。', ex: 'det(𝐴) ≠ 0', read: 'デターミナント。' },
+            { id: 'm91', sym: '÷', name: 'わる（除法）', cat: '算数', desc: '割り算の記号。大学数学になると分数に取って代わられる。', ex: '6 ÷ 2 = 3', read: 'わる。' },
+            { id: 'm92', sym: '%', name: 'パーセント', cat: '日常・統計', desc: '100分のいくつを表す百分率記号。', ex: '50% = 0.5', read: 'パーセント。' },
+            { id: 'm93', sym: '+𝐶', name: '積分定数', cat: '微積分', desc: '不定積分の最後に忘れず付けないと減点されるアレ。', ex: '∫ 2𝑥 𝑑𝑥 = 𝑥² + 𝐶', read: 'プラス・シー。' },
+            { id: 'm94', sym: '𝑖', name: '虚数単位', cat: '複素数', desc: '2乗すると −1 になる、世界の扉を開いた数。', ex: '𝑖² = −1', read: 'アイ。' },
+            { id: 'm95', sym: '|', name: '割り切る / 条件付き', cat: '数論・確率', desc: '整除関係や条件付き確率の区切り線。', ex: '3 | 12', read: 'わりきる。' },
+            { id: 'm96', sym: '𝑛!!', name: '二重階乗', cat: '組合せ', desc: '1つおきに自然数を掛けていくユニークな階乗。', ex: '6!! = 6×4×2 = 48', read: 'にじゅうかいじょう。' },
+            { id: 'm97', sym: '≀', name: 'リース積', cat: '群論', desc: '群同士をひねって合体させる縦波線。', ex: '𝐺 ≀ 𝐻', read: 'リースせき。' },
+            { id: 'm98', sym: '(𝑎/𝑝)', name: 'ルジャンドル記号', cat: '数論', desc: 'aがpを法として平方剰余かを判定する分数っぽい記号。', ex: '(𝑎/𝑝) = ±1', read: 'ルジャンドルきごう。' },
+            { id: 'm99', sym: '○', name: '丸（合成・空）', cat: '幾何・表記', desc: '正誤や空欄、合成を表すシンプルな丸。', ex: '𝑓 ○ 𝑔', read: 'まる。' },
+            { id: 'm100', sym: '\\', name: '差集合（バックスラッシュ）', cat: '集合論', desc: '集合Aから集合Bの要素を取り除く記号。', ex: 'ℝ \\ {0}', read: 'さしゅうごう。' },
+            { id: 'm101', sym: '𝔽', name: '有限体', cat: '代数・暗号', desc: '有限個の要素だけからなる四則演算の世界。', ex: '𝔽ₚ = ℤ/𝑝ℤ', read: 'ゆうげんたい。' },
+            { id: 'm102', sym: '■', name: 'トゥームストーン・墓石記号', cat: '証明', desc: '証明が終わった場所に置く。連続する2整数の片方は偶数なので、積も偶数。', ex: '𝑛² + 𝑛 = 𝑛(𝑛+1) ∈ 2ℤ ■', read: 'エヌ二乗たすエヌは偶数。これで証明終わり。' },
+        ];
 
-        function resolveInitialRoomId() {
-            try {
-                const params = new URLSearchParams(window.location.search);
-                const fromQuery = (params.get('room') || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
-                if (fromQuery) return fromQuery;
-            } catch (_) {
-                // URLSearchParams 利用不可時はフォールバック
-            }
-            return 'math-tier-default';
-        }
-
-        function setSyncStatus(text, isLive) {
-            const textEl = document.getElementById('sync-status-text');
-            const dotEl = document.getElementById('sync-dot');
-            if (textEl) textEl.textContent = text;
-            if (dotEl) {
-                dotEl.classList.toggle('live', Boolean(isLive));
-            }
-        }
-
-        function serializeShareState() {
-            return {
-                roomId: SYNC_CONFIG.roomId,
-                senderId: SYNC_CONFIG.clientId,
-                version: ++SYNC_CONFIG.versionCounter,
-                updatedAt: Date.now(),
-                placements: { ...state.placements },
-                symbolSize: state.symbolSize,
-                panelMode: state.panelMode,
-                hideExplanation: state.hideExplanation,
-                playOrder: [...state.playOrder],
-                currentIndex: state.currentIndex,
-                searchQuery: state.searchQuery,
-            };
-        }
-
-        function applyRemoteState(payload) {
-            if (!payload || payload.senderId === SYNC_CONFIG.clientId) return;
-            const incomingVersion = Number(payload.version || 0);
-            if (incomingVersion > 0 && incomingVersion <= SYNC_CONFIG.lastAppliedVersion) return;
-
-            SYNC_CONFIG.lastAppliedVersion = Math.max(SYNC_CONFIG.lastAppliedVersion, incomingVersion);
-            SYNC_CONFIG.versionCounter = Math.max(SYNC_CONFIG.versionCounter, SYNC_CONFIG.lastAppliedVersion);
-
-            SYNC_CONFIG.isApplyingRemote = true;
-            try {
-                if (payload.placements && typeof payload.placements === 'object') {
-                    state.placements = { ...payload.placements };
-                }
-                if (typeof payload.symbolSize === 'number') {
-                    state.symbolSize = Math.min(84, Math.max(38, payload.symbolSize));
-                    const sizeSlider = document.getElementById('symbol-size-slider');
-                    if (sizeSlider) sizeSlider.value = String(state.symbolSize);
-                }
-                if (payload.panelMode === 'card' || payload.panelMode === 'list') {
-                    state.panelMode = payload.panelMode;
-                }
-                if (typeof payload.hideExplanation === 'boolean') {
-                    state.hideExplanation = payload.hideExplanation;
-                }
-                if (Array.isArray(payload.playOrder) && payload.playOrder.length > 0) {
-                    state.playOrder = [...payload.playOrder];
-                }
-                if (typeof payload.currentIndex === 'number') {
-                    const maxIdx = Math.max(0, state.playOrder.length - 1);
-                    state.currentIndex = Math.min(maxIdx, Math.max(0, payload.currentIndex));
-                }
-                if (typeof payload.searchQuery === 'string') {
-                    state.searchQuery = payload.searchQuery;
-                    const searchInput = document.getElementById('list-search-input');
-                    if (searchInput && searchInput.value !== state.searchQuery) {
-                        searchInput.value = state.searchQuery;
-                    }
-                }
-                if (state.selectedSymbolId && state.placements[state.selectedSymbolId]) {
-                    state.selectedSymbolId = null;
-                }
-                render();
-                setSyncStatus(`同期中 (${SYNC_CONFIG.roomId})`, true);
-            } finally {
-                SYNC_CONFIG.isApplyingRemote = false;
-            }
-        }
-
-        async function broadcastStateChange() {
-            if (SYNC_CONFIG.isApplyingRemote) return;
-            const snapshot = serializeShareState();
-            SYNC_CONFIG.lastAppliedVersion = Math.max(SYNC_CONFIG.lastAppliedVersion, snapshot.version);
-
-            if (SYNC_CONFIG.channel) {
-                try {
-                    SYNC_CONFIG.channel.postMessage(snapshot);
-                } catch (_) {
-                    // BroadcastChannel 未対応環境は無視
-                }
-            }
-
-            if (SYNC_CONFIG.cloudReady && SYNC_CONFIG.firestoreDocRef) {
-                try {
-                    const { setDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
-                    await setDoc(SYNC_CONFIG.firestoreDocRef, snapshot, { merge: true });
-                } catch (err) {
-                    console.error('クラウド同期の送信に失敗しました:', err);
-                }
-            }
-        }
-
-        function setupBroadcastChannelForRoom(roomId) {
-            if (SYNC_CONFIG.channel) {
-                try {
-                    SYNC_CONFIG.channel.close();
-                } catch (_) {
-                    // クローズ時の例外は無視
-                }
-                SYNC_CONFIG.channel = null;
-            }
-
-            if (typeof BroadcastChannel !== 'undefined') {
-                const bc = new BroadcastChannel(`math-tier-room-${roomId}`);
-                bc.onmessage = (event) => {
-                    applyRemoteState(event.data);
-                };
-                SYNC_CONFIG.channel = bc;
-                setSyncStatus(`ローカル同期 (${roomId})`, true);
-            } else {
-                setSyncStatus(`ルーム: ${roomId}`, false);
-            }
-        }
-
-        async function initRealtimeSync() {
-            const roomInput = document.getElementById('room-code-input');
-            if (roomInput) {
-                roomInput.value = SYNC_CONFIG.roomId;
-            }
-            setupBroadcastChannelForRoom(SYNC_CONFIG.roomId);
-
-            try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const appId = typeof __app_id !== 'undefined' ? __app_id : 'math-symbol-tier';
-
-                const [{ initializeApp }, { getAuth, signInAnonymously, signInWithCustomToken }, { getFirestore, doc, setDoc, onSnapshot }] = await Promise.all([
-                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
-                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
-                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js'),
-                ]);
-
-                const app = initializeApp(firebaseConfig);
-                const auth = getAuth(app);
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                if (!auth.currentUser) return;
-
-                const db = getFirestore(app);
-                const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'math_tier_rooms', SYNC_CONFIG.roomId);
-                SYNC_CONFIG.firestoreDb = db;
-                SYNC_CONFIG.firestoreDocRef = roomDocRef;
-                SYNC_CONFIG.cloudReady = true;
-
-                setSyncStatus(`ライブ同期 (${SYNC_CONFIG.roomId})`, true);
-
-                onSnapshot(
-                    roomDocRef,
-                    (snap) => {
-                        if (snap.exists()) {
-                            applyRemoteState(snap.data());
-                        } else {
-                            const initialPayload = serializeShareState();
-                            SYNC_CONFIG.lastAppliedVersion = initialPayload.version;
-                            setDoc(roomDocRef, initialPayload).catch(() => {});
-                        }
-                    },
-                    (err) => {
-                        console.error('リアルタイム購読エラー:', err);
-                        setSyncStatus(`ローカル同期 (${SYNC_CONFIG.roomId})`, true);
-                    }
-                );
-            } catch (_) {
-                // 外部Firebase SDKがブロックされる環境（Discord等）ではBroadcastChannelで動作
-            }
-        }
-<!-- ... existing code ... -->
-        function pushHistory() {
-            state.undoStack.push(JSON.parse(JSON.stringify(state.placements)));
-            if (state.undoStack.length > 40) state.undoStack.shift();
-            state.redoStack = [];
-            broadcastStateChange();
-        }
-
-        function undo() {
-            if (state.undoStack.length === 0) {
-                showToast('これ以上戻せません');
-                return;
-            }
-            state.redoStack.push(JSON.parse(JSON.stringify(state.placements)));
-            state.placements = state.undoStack.pop();
-            state.selectedSymbolId = null;
-            render();
-            showToast('1つ前の状態に戻しました');
-            broadcastStateChange();
-        }
-
-        function redo() {
-            if (state.redoStack.length === 0) {
-                showToast('やり直せる操作がありません');
-                return;
-            }
-            state.undoStack.push(JSON.parse(JSON.stringify(state.placements)));
-            state.placements = state.redoStack.pop();
-            state.selectedSymbolId = null;
-            render();
-            showToast('操作をやり直しました');
-            broadcastStateChange();
-        }
-<!-- ... existing code ... -->
-        function shufflePlayOrder(notify = true) {
-            const ids = MATH_SYMBOLS.map(s => s.id);
-            for (let i = ids.length - 1; i > 0; i--) {
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
-                [ids[i], ids[j]] = [ids[j], ids[i]];
+                [copy[i], copy[j]] = [copy[j], copy[i]];
             }
-            state.playOrder = ids;
-            state.currentIndex = 0;
-            render();
-            if (notify) {
-                showToast('お題をランダムな順番にシャッフルしました');
-            }
-            broadcastStateChange();
+            return copy;
         }
-<!-- ... existing code ... -->
-            document.getElementById('btn-undo').addEventListener('click', undo);
-            document.getElementById('btn-redo').addEventListener('click', redo);
 
-            const roomInput = document.getElementById('room-code-input');
-            const applyRoomSwitch = () => {
-                const raw = (roomInput.value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
-                const nextRoom = raw || 'math-tier-default';
-                roomInput.value = nextRoom;
-                if (nextRoom === SYNC_CONFIG.roomId) return;
-                SYNC_CONFIG.roomId = nextRoom;
-                SYNC_CONFIG.lastAppliedVersion = 0;
-                setupBroadcastChannelForRoom(nextRoom);
-                initRealtimeSync();
-                broadcastStateChange();
-                showToast(`ルーム「${nextRoom}」に切り替えました`);
-            };
-            roomInput.addEventListener('change', applyRoomSwitch);
-            roomInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    applyRoomSwitch();
-                }
-            });
+        const state = {
+            items: shuffleArray(INITIAL_SYMBOLS).map(s => ({ ...s, tierId: 'pool' })),
+            viewMode: 'single', // 'single' | 'list'
+            showDesc: true,
+            captureMode: false,
+            tileSize: 46,
+            currentIdx: 0,
+            selectedId: null,
+            history: [],
+            future: [],
+        };
 
-            document.getElementById('btn-copy-room-link').addEventListener('click', () => {
-                try {
-                    const url = new URL(window.location.href);
-                    url.searchParams.set('room', SYNC_CONFIG.roomId);
-                    const shareUrl = url.toString();
-                    const tempInput = document.createElement('input');
-                    tempInput.value = shareUrl;
-                    document.body.appendChild(tempInput);
-                    tempInput.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(tempInput);
-                    showToast(`ルーム「${SYNC_CONFIG.roomId}」の共有リンクをコピーしました`);
-                } catch (_) {
-                    showToast(`ルームID: ${SYNC_CONFIG.roomId}`);
-                }
-            });
-<!-- ... existing code ... -->
-            document.getElementById('symbol-size-slider').addEventListener('input', (e) => {
-                state.symbolSize = Number(e.target.value);
-                document.querySelectorAll('.tier-zone .symbol-chip').forEach(chip => {
-                    chip.style.width = `${state.symbolSize}px`;
-                    chip.style.height = `${state.symbolSize}px`;
+        let dragState = { active: false, id: null, ghost: null, moved: false, startX: 0, startY: 0 };
+        let toastTimer = null;
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2000);
+        }
+
+        function snapshot() {
+            state.history.push(JSON.stringify(state.items));
+            if (state.history.length > 40) state.history.shift();
+            state.future = [];
+            updateUndoRedoButtons();
+        }
+
+        function updateUndoRedoButtons() {
+            document.getElementById('btn-undo').disabled = state.history.length === 0;
+            document.getElementById('btn-redo').disabled = state.future.length === 0;
+        }
+
+        function assignTier(itemId, tierId, record = true) {
+            const item = state.items.find(i => i.id === itemId);
+            if (!item || item.tierId === tierId) return;
+            if (record) snapshot();
+            item.tierId = tierId;
+            state.selectedId = null;
+            render();
+        }
+
+        function removeItem(itemId) {
+            snapshot();
+            state.items = state.items.filter(i => i.id !== itemId);
+            if (state.selectedId === itemId) state.selectedId = null;
+            render();
+        }
+
+        function getPoolItems() {
+            return state.items.filter(i => i.tierId === 'pool');
+        }
+
+        function createTile(item) {
+            const el = document.createElement('div');
+            const isWord = item.sym.length >= 2;
+            el.className = 'sym-tile math-font' + (isWord ? ' is-word' : '') + (state.selectedId === item.id ? ' selected' : '');
+            el.textContent = item.sym;
+            el.title = item.name;
+            el.dataset.id = item.id;
+
+            if (item.tierId !== 'pool') {
+                const del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'tile-del';
+                del.textContent = '×';
+                del.addEventListener('pointerdown', (e) => e.stopPropagation());
+                del.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    assignTier(item.id, 'pool');
                 });
-                broadcastStateChange();
+                el.appendChild(del);
+            }
+
+            el.addEventListener('pointerdown', (e) => startDrag(e, item, el));
+            return el;
+        }
+
+        function startDrag(e, item, sourceEl) {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            e.stopPropagation();
+            dragState = { active: true, id: item.id, ghost: null, moved: false, startX: e.clientX, startY: e.clientY };
+
+            const onMove = (ev) => {
+                if (!dragState.active) return;
+                const dist = Math.hypot(ev.clientX - dragState.startX, ev.clientY - dragState.startY);
+                if (!dragState.moved && dist > 6) {
+                    dragState.moved = true;
+                    const ghost = document.createElement('div');
+                    const isWord = item.sym.length >= 2;
+                    ghost.className = 'sym-tile math-font drag-ghost' + (isWord ? ' is-word' : '');
+                    ghost.style.width = `${state.tileSize}px`;
+                    ghost.style.height = `${state.tileSize}px`;
+                    ghost.textContent = item.sym;
+                    document.body.appendChild(ghost);
+                    dragState.ghost = ghost;
+                    if (sourceEl) sourceEl.style.opacity = '0.35';
+                }
+                if (dragState.moved && dragState.ghost) {
+                    dragState.ghost.style.left = `${ev.clientX}px`;
+                    dragState.ghost.style.top = `${ev.clientY}px`;
+                    document.querySelectorAll('.tier-row').forEach(r => r.classList.remove('drop-active'));
+                    const row = findTierRowAt(ev.clientX, ev.clientY);
+                    if (row) row.classList.add('drop-active');
+                }
+            };
+
+            const onUp = (ev) => {
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onUp);
+                window.removeEventListener('pointercancel', onUp);
+                document.querySelectorAll('.tier-row').forEach(r => r.classList.remove('drop-active'));
+                if (dragState.ghost) dragState.ghost.remove();
+                if (sourceEl) sourceEl.style.opacity = '1';
+
+                if (dragState.moved) {
+                    const row = findTierRowAt(ev.clientX, ev.clientY);
+                    if (row) {
+                        assignTier(item.id, row.dataset.tierId);
+                    }
+                } else {
+                    state.selectedId = state.selectedId === item.id ? null : item.id;
+                    render();
+                }
+                dragState.active = false;
+            };
+
+            window.addEventListener('pointermove', onMove, { passive: true });
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onUp);
+        }
+
+        function findTierRowAt(x, y) {
+            return document.elementsFromPoint(x, y).find(el => el.classList && el.classList.contains('tier-row')) || null;
+        }
+
+        function getActiveSingleItem() {
+            const pool = getPoolItems();
+            if (pool.length === 0) return null;
+            if (state.selectedId) {
+                const found = pool.find(i => i.id === state.selectedId);
+                if (found) return found;
+            }
+            if (state.currentIdx >= pool.length) state.currentIdx = 0;
+            if (state.currentIdx < 0) state.currentIdx = pool.length - 1;
+            return pool[state.currentIdx];
+        }
+
+        function render() {
+            // 進捗
+            const total = state.items.length;
+            const pool = getPoolItems();
+            const done = total - pool.length;
+            document.getElementById('progress-done').textContent = done;
+            document.getElementById('progress-total').textContent = total;
+            document.getElementById('progress-fill').style.width = total > 0 ? `${(done / total) * 100}%` : '0%';
+            document.getElementById('pool-badge').textContent = pool.length;
+
+            // Tier表
+            const listEl = document.getElementById('tier-list');
+            listEl.innerHTML = '';
+            TIERS.forEach((tier, idx) => {
+                const row = document.createElement('div');
+                row.className = 'tier-row';
+                row.dataset.tierId = tier.id;
+
+                const labelBtn = document.createElement('button');
+                labelBtn.type = 'button';
+                labelBtn.className = 'tier-label';
+                labelBtn.style.backgroundColor = tier.color;
+                labelBtn.innerHTML = `<span class="tier-index">${idx + 1}</span><span>${tier.label}</span>`;
+                labelBtn.addEventListener('click', () => {
+                    const targetId = state.selectedId || (state.viewMode === 'single' ? getActiveSingleItem()?.id : null);
+                    if (targetId) assignTier(targetId, tier.id);
+                });
+
+                const zone = document.createElement('div');
+                zone.className = 'tier-zone';
+                zone.addEventListener('click', () => {
+                    const targetId = state.selectedId || (state.viewMode === 'single' ? getActiveSingleItem()?.id : null);
+                    if (targetId) assignTier(targetId, tier.id);
+                });
+
+                const tierItems = state.items.filter(i => i.tierId === tier.id);
+                tierItems.forEach(item => zone.appendChild(createTile(item)));
+
+                const count = document.createElement('div');
+                count.className = 'tier-count';
+                count.textContent = tierItems.length;
+
+                row.appendChild(labelBtn);
+                row.appendChild(zone);
+                row.appendChild(count);
+                listEl.appendChild(row);
             });
 
-            document.getElementById('mode-card-btn').addEventListener('click', () => {
-                state.panelMode = 'card';
-                render();
-                broadcastStateChange();
+            // 右パネルモード
+            const singlePanel = document.getElementById('panel-single');
+            const listPanel = document.getElementById('panel-list');
+            document.getElementById('tab-single').classList.toggle('active', state.viewMode === 'single');
+            document.getElementById('tab-list').classList.toggle('active', state.viewMode === 'list');
+            singlePanel.classList.toggle('hidden', state.viewMode !== 'single');
+            listPanel.classList.toggle('hidden', state.viewMode !== 'list');
+
+            // 1枚ずつモード
+            const singleContent = document.getElementById('single-content');
+            singleContent.innerHTML = '';
+            const activeItem = getActiveSingleItem();
+
+            if (!activeItem) {
+                const doneBox = document.createElement('div');
+                doneBox.className = 'card-done';
+                doneBox.innerHTML = `<strong>コンプリート！</strong><span>すべての数学記号を振り分けました。</span>`;
+                const resetBtn = document.createElement('button');
+                resetBtn.className = 'btn btn-accent';
+                resetBtn.textContent = '↺ 最初からやり直す';
+                resetBtn.addEventListener('click', resetToPool);
+                doneBox.appendChild(resetBtn);
+                singleContent.appendChild(doneBox);
+            } else {
+                const meta = document.createElement('div');
+                meta.className = 'card-meta';
+                meta.innerHTML = `<span class="card-cat">${activeItem.cat || 'カスタム'}</span><span class="card-pos">${done + 1} / ${total}</span>`;
+                singleContent.appendChild(meta);
+
+                const stage = document.createElement('div');
+                stage.className = 'card-stage';
+                const symEl = document.createElement('div');
+                symEl.className = 'card-symbol math-font' + (activeItem.sym.length >= 2 ? ' is-word' : '');
+                symEl.textContent = activeItem.sym;
+                stage.appendChild(symEl);
+                stage.addEventListener('pointerdown', (e) => startDrag(e, activeItem, stage));
+                singleContent.appendChild(stage);
+
+                if (state.showDesc) {
+                    const info = document.createElement('div');
+                    info.className = 'card-info';
+                    info.innerHTML = `
+                        <h2 class="card-name">${activeItem.name}</h2>
+                        <p class="card-desc">${activeItem.desc || '左の段をクリック、または記号をドラッグして配置できます。'}</p>
+                        ${activeItem.ex ? `
+                        <div class="card-example-box">
+                            <div class="card-example math-font">${activeItem.ex}</div>
+                            <div class="card-reading">${activeItem.read || ''}</div>
+                        </div>` : ''}
+                    `;
+                    singleContent.appendChild(info);
+                }
+
+                const nav = document.createElement('div');
+                nav.className = 'card-nav';
+                const prevBtn = document.createElement('button');
+                prevBtn.className = 'btn';
+                prevBtn.textContent = '前へ';
+                prevBtn.addEventListener('click', () => {
+                    state.selectedId = null;
+                    state.currentIdx = (state.currentIdx - 1 + pool.length) % pool.length;
+                    render();
+                });
+                const nextBtn = document.createElement('button');
+                nextBtn.className = 'btn';
+                nextBtn.textContent = '次へ';
+                nextBtn.addEventListener('click', () => {
+                    state.selectedId = null;
+                    state.currentIdx = (state.currentIdx + 1) % pool.length;
+                    render();
+                });
+                nav.appendChild(prevBtn);
+                nav.appendChild(nextBtn);
+                singleContent.appendChild(nav);
+            }
+
+            // 一覧モード
+            const poolGrid = document.getElementById('pool-grid');
+            poolGrid.innerHTML = '';
+            pool.forEach(item => poolGrid.appendChild(createTile(item)));
+
+            // 撮影モード反映
+            document.body.classList.toggle('capture-mode', state.captureMode);
+            document.getElementById('btn-capture-mode').textContent = state.captureMode ? '✕ 撮影モード終了' : '📷 撮影モード';
+            document.getElementById('btn-toggle-desc').textContent = state.showDesc ? '👁 解説を隠す' : '👁 解説を表示';
+
+            updateUndoRedoButtons();
+        }
+
+        function resetToPool() {
+            snapshot();
+            state.items = shuffleArray(state.items).map(i => ({ ...i, tierId: 'pool' }));
+            state.currentIdx = 0;
+            state.selectedId = null;
+            showToast('シャッフルして未分類に戻しました');
+            render();
+        }
+
+        // イベント設定
+        document.getElementById('size-slider').addEventListener('input', (e) => {
+            state.tileSize = parseInt(e.target.value, 10);
+            document.documentElement.style.setProperty('--tile-size', `${state.tileSize}px`);
+        });
+
+        document.getElementById('tab-single').addEventListener('click', () => {
+            state.viewMode = 'single';
+            render();
+        });
+
+        document.getElementById('tab-list').addEventListener('click', () => {
+            state.viewMode = 'list';
+            render();
+        });
+
+        document.getElementById('btn-toggle-desc').addEventListener('click', () => {
+            state.showDesc = !state.showDesc;
+            render();
+        });
+
+        document.getElementById('btn-capture-mode').addEventListener('click', () => {
+            state.captureMode = !state.captureMode;
+            render();
+        });
+
+        document.getElementById('btn-reset').addEventListener('click', resetToPool);
+
+        document.getElementById('btn-undo').addEventListener('click', () => {
+            if (state.history.length === 0) return;
+            state.future.push(JSON.stringify(state.items));
+            state.items = JSON.parse(state.history.pop());
+            state.selectedId = null;
+            render();
+        });
+
+        document.getElementById('btn-redo').addEventListener('click', () => {
+            if (state.future.length === 0) return;
+            state.history.push(JSON.stringify(state.items));
+            state.items = JSON.parse(state.future.pop());
+            state.selectedId = null;
+            render();
+        });
+
+        function addCustomSymbol() {
+            const input = document.getElementById('input-custom-sym');
+            const val = input.value.trim();
+            if (!val) return;
+            snapshot();
+            state.items.push({
+                id: 'c-' + Date.now(),
+                sym: val,
+                name: val,
+                cat: 'カスタム',
+                desc: 'ユーザーが追加した数学記号。',
+                ex: '',
+                read: '',
+                tierId: 'pool',
             });
-            document.getElementById('mode-list-btn').addEventListener('click', () => {
-                state.panelMode = 'list';
-                render();
-                broadcastStateChange();
+            input.value = '';
+            showToast(`「${val}」を追加しました`);
+            render();
+        }
+        document.getElementById('btn-add-sym').addEventListener('click', addCustomSymbol);
+        document.getElementById('input-custom-sym').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') addCustomSymbol();
+        });
+
+        // 外部ライブラリ不要（Discord CSP完全対応）のPNG生成
+        function drawRoundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        function exportToPng() {
+            const width = 920;
+            const labelW = 92;
+            const countW = 40;
+            const pad = 10;
+            const gap = 6;
+            const tile = state.tileSize;
+            const contentW = width - labelW - countW - pad * 2;
+            const cols = Math.max(1, Math.floor((contentW + gap) / (tile + gap)));
+            const rowGap = 8;
+            const scale = 2;
+            const mathFont = '"Cambria Math", "STIX Two Math", "Times New Roman", serif';
+            const uiFont = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif';
+
+            const layouts = TIERS.map((tier, idx) => {
+                const items = state.items.filter(i => i.tierId === tier.id);
+                const lines = Math.max(1, Math.ceil(items.length / cols));
+                const h = Math.max(tile + pad * 2, lines * tile + (lines - 1) * gap + pad * 2);
+                return { tier, idx, items, h };
             });
 
-            document.getElementById('toggle-explanation-btn').addEventListener('click', () => {
-                state.hideExplanation = !state.hideExplanation;
-                render();
-                broadcastStateChange();
+            const headerH = 56;
+            const totalH = headerH + layouts.reduce((s, r) => s + r.h, 0) + (layouts.length - 1) * rowGap + 28;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width * scale;
+            canvas.height = totalH * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(scale, scale);
+
+            ctx.fillStyle = '#0e1015';
+            ctx.fillRect(0, 0, width, totalH);
+
+            // タイトル
+            ctx.fillStyle = '#b7f36b';
+            drawRoundRect(ctx, 16, 12, 32, 32, 8);
+            ctx.fill();
+            ctx.fillStyle = '#10140a';
+            ctx.font = `900 20px ${mathFont}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Σ', 32, 29);
+
+            ctx.fillStyle = '#eef1f6';
+            ctx.font = `900 18px ${uiFont}`;
+            ctx.textAlign = 'left';
+            ctx.fillText('数学記号 ティア表', 58, 29);
+
+            let y = headerH;
+            layouts.forEach(({ tier, idx, items, h }) => {
+                ctx.save();
+                drawRoundRect(ctx, 16, y, width - 32, h, 12);
+                ctx.clip();
+
+                // 行背景
+                ctx.fillStyle = '#151821';
+                ctx.fillRect(16, y, width - 32, h);
+
+                // ラベル
+                ctx.fillStyle = tier.color;
+                ctx.fillRect(16, y, labelW, h);
+
+                ctx.fillStyle = 'rgba(17,19,24,0.55)';
+                ctx.font = `800 10px ${uiFont}`;
+                ctx.textAlign = 'left';
+                ctx.fillText(String(idx + 1), 24, y + 14);
+
+                ctx.fillStyle = '#111318';
+                ctx.font = `italic 900 26px ${uiFont}`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(tier.label, 16 + labelW / 2, y + h / 2);
+
+                // 記号
+                items.forEach((item, i) => {
+                    const col = i % cols;
+                    const rowIdx = Math.floor(i / cols);
+                    const ix = 16 + labelW + pad + col * (tile + gap);
+                    const iy = y + pad + rowIdx * (tile + gap);
+
+                    ctx.fillStyle = '#222735';
+                    drawRoundRect(ctx, ix, iy, tile, tile, 8);
+                    ctx.fill();
+                    ctx.strokeStyle = '#384054';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#f8fafc';
+                    const fs = item.sym.length >= 2 ? Math.round(tile * 0.28) : Math.round(tile * 0.44);
+                    ctx.font = `${fs}px ${mathFont}`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(item.sym, ix + tile / 2, iy + tile / 2 + 1);
+                });
+
+                // 右端個数
+                ctx.fillStyle = '#2a3040';
+                ctx.fillRect(width - 16 - countW, y, 1, h);
+                ctx.fillStyle = '#8b95aa';
+                ctx.font = `700 12px ${uiFont}`;
+                ctx.textAlign = 'center';
+                ctx.fillText(String(items.length), width - 16 - countW / 2, y + h / 2);
+
+                ctx.restore();
+
+                // 外枠
+                ctx.strokeStyle = '#2a3040';
+                ctx.lineWidth = 1;
+                drawRoundRect(ctx, 16, y, width - 32, h, 12);
+                ctx.stroke();
+
+                y += h + rowGap;
             });
 
-            document.getElementById('btn-prev-symbol').addEventListener('click', () => {
-                state.currentIndex = (state.currentIndex - 1 + state.playOrder.length) % state.playOrder.length;
-                renderCardView();
-                broadcastStateChange();
-            });
-            document.getElementById('btn-next-symbol').addEventListener('click', () => {
-                state.currentIndex = (state.currentIndex + 1) % state.playOrder.length;
-                renderCardView();
-                broadcastStateChange();
-            });
-<!-- ... existing code ... -->
-            document.getElementById('list-search-input').addEventListener('input', (e) => {
-                state.searchQuery = e.target.value.trim();
-                renderListView();
-                broadcastStateChange();
-            });
-<!-- ... existing code ... -->
-        // 起動時もランダムな順番でお題を出題する
-        shufflePlayOrder(false);
+            const dataUrl = canvas.toDataURL('image/png');
+            document.getElementById('preview-img').src = dataUrl;
+            document.getElementById('btn-download-png').href = dataUrl;
+            document.getElementById('modal-preview').classList.remove('hidden');
+        }
+
+        document.getElementById('btn-save-img').addEventListener('click', exportToPng);
+        document.getElementById('btn-close-preview').addEventListener('click', () => {
+            document.getElementById('modal-preview').classList.add('hidden');
+        });
+
         render();
-        initRealtimeSync();
     </script>
 </body>
 </html>
